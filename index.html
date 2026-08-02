@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sabor do Sacomã | Cardápio Digital + Admin</title>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- ===== TOGGLE ADMIN ===== -->
+  <button class="admin-toggle" onclick="toggleAdmin()">
+    <i class="fas fa-cog"></i>
+    <span>Admin</span>
+  </button>
+
+  <!-- ===== HEADER ===== -->
+  <div class="header-banner">
+    <div class="badge-status">
+      <span class="dot"></span> ABERTO AGORA • MESA & DELIVERY
+    </div>
+    <h1 class="restaurant-title">🍽️ Sabor do Sacomã</h1>
+    <div class="restaurant-subtitle">
+      <span><i class="fas fa-location-dot"></i> Rua Silva Bueno, 2400</span>
+      <span class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i> 4.8</span>
+      <span><i class="far fa-clock"></i> 11:00 - 23:00</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><span>🍽️ Pratos</span><strong id="totalItemsStat">0</strong></div>
+      <div class="stat-item"><span>⭐ Avaliações</span><strong>120+</strong></div>
+      <div class="stat-item"><span>⏱️ Entrega</span><strong>~40min</strong></div>
+    </div>
+  </div>
+
+  <!-- ===== CATEGORIES ===== -->
+  <div class="nav-container">
+    <div class="categories-scroll" id="categoriesScroll">
+      <button class="cat-btn active" data-category="all"><i class="fas fa-fire"></i> Todos</button>
+      <button class="cat-btn" data-category="executivos"><i class="fas fa-utensils"></i> Executivos</button>
+      <button class="cat-btn" data-category="carnes"><i class="fas fa-drumstick-bite"></i> Carnes</button>
+      <button class="cat-btn" data-category="bebidas"><i class="fas fa-glass-water"></i> Bebidas</button>
+      <button class="cat-btn" data-category="sobremesas"><i class="fas fa-cake"></i> Sobremesas</button>
+    </div>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <div class="container" id="menuContainer"></div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Item adicionado!</span>
+  </div>
+
+  <!-- ===== BOTTOM BAR ===== -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="order-summary">
+      <div class="total-items" id="totalItems">0</div>
+      <div>
+        <div style="font-size:12px; color: var(--text-muted);">Total do pedido</div>
+        <div class="total-price" id="totalPrice">R$ 0,00</div>
+      </div>
+    </div>
+    <button class="whatsapp-order-btn" onclick="openOrderModal()">
+      <i class="fab fa-whatsapp"></i> Ver Pedido
+    </button>
+  </div>
+
+  <!-- ===== MODAL PEDIDO ===== -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🛒 Seu Pedido</h2>
+        <button class="modal-close" onclick="closeOrderModal()">✕</button>
+      </div>
+      <div id="orderItemsList"></div>
+      <div class="modal-total">
+        <span>Total</span>
+        <span id="modalTotalPrice">R$ 0,00</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-clear" onclick="clearOrder()">🗑️ Limpar</button>
+        <button class="btn-whatsapp" onclick="sendWhatsAppOrder()">
+          <i class="fab fa-whatsapp"></i> Enviar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- ===== PAINEL ADMIN ===== -->
+  <!-- =========================================================== -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <h2><i class="fas fa-cog"></i> Painel de Controle</h2>
+      <button class="admin-close-btn" onclick="toggleAdmin()">
+        <i class="fas fa-times"></i> Fechar
+      </button>
+    </div>
+
+    <!-- Formulário -->
+    <div class="admin-form" id="adminForm">
+      <h3><i class="fas fa-plus-circle"></i> <span id="formTitle">Adicionar Novo Item</span></h3>
+      
+      <input type="hidden" id="editId" value="">
+
+      <div class="form-group">
+        <label>Nome do Prato *</label>
+        <input type="text" id="itemName" placeholder="Ex: Filé à Parmegiana" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preço (R$) *</label>
+          <input type="number" id="itemPrice" placeholder="29.90" step="0.01" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select id="itemCategory">
+            <option value="executivos">🔥 Executivos</option>
+            <option value="carnes">🥩 Carnes & Aves</option>
+            <option value="bebidas">🥤 Bebidas</option>
+            <option value="sobremesas">🍰 Sobremesas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Descrição</label>
+        <textarea id="itemDesc" placeholder="Descreva o prato..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Tag / Destaque</label>
+        <input type="text" id="itemTag" placeholder="Ex: 🔥 Mais Pedido, ⭐ Destaque, 🥇 Especial">
+      </div>
+
+      <div class="form-group">
+        <label>URL da Imagem</label>
+        <input type="url" id="itemImage" placeholder="https://exemplo.com/imagem.jpg">
+        <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn-save" onclick="addImageUrl()" style="padding:6px 14px;font-size:12px;">
+            <i class="fas fa-image"></i> Usar URL
+          </button>
+          <span style="font-size:12px;color:var(--text-muted);">ou</span>
+          <button type="button" class="btn-save" onclick="uploadImage()" style="padding:6px 14px;font-size:12px;background:#6C757D;">
+            <i class="fas fa-upload"></i> Upload de Arquivo
+          </button>
+          <input type="file" id="imageFileInput" accept="image/*" style="display:none;" onchange="handleFileUpload(event)">
+        </div>
+        <div id="imagePreview" style="margin-top:10px;display:none;">
+          <img id="imagePreviewImg" src="" alt="Preview" style="max-width:100px;border-radius:8px;border:2px solid #E2E8F0;">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-save" onclick="saveItem()"><i class="fas fa-save"></i> Salvar</button>
+        <button class="btn-cancel-form" onclick="cancelEdit()">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Lista de Itens -->
+    <div class="admin-items-list">
+      <h3><i class="fas fa-list"></i> Itens do Cardápio</h3>
+      <div id="adminItemsList"></div>
+    </div>
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script src="script.js"></script>
+
+</body>
+</html>
